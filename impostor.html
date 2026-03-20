@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EL IMPOSTOR</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#050505;--bg2:#0A0F1C;--red:#FF1E1E;--accent:#FF4D6D;
+  --white:#FFFFFF;--gray:#C7C7C7;--glow:0 0 20px #FF1E1E,0 0 40px #FF1E1E88;
+}
+body{background:var(--bg);color:var(--white);font-family:'Rajdhani',sans-serif;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  overflow-x:hidden;font-size:16px;}
+.screen{display:none;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;width:100%;max-width:480px;margin:0 auto;padding:24px;text-align:center;}
+.screen.active{display:flex;}
+
+/* GLITCH TITLE */
+.glitch{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,8vw,3.5rem);
+  font-weight:900;letter-spacing:6px;text-transform:uppercase;color:var(--white);
+  position:relative;text-shadow:var(--glow);}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;
+  top:0;left:0;width:100%;height:100%;}
+.glitch::before{color:var(--red);animation:glitch1 3s infinite;clip-path:polygon(0 0,100% 0,100% 35%,0 35%);}
+.glitch::after{color:#00f0ff;animation:glitch2 3s infinite;clip-path:polygon(0 65%,100% 65%,100% 100%,0 100%);}
+@keyframes glitch1{0%,90%,100%{transform:translate(0)}92%{transform:translate(-3px,1px)}94%{transform:translate(3px,-1px)}96%{transform:translate(-2px,2px)}}
+@keyframes glitch2{0%,90%,100%{transform:translate(0)}92%{transform:translate(3px,-1px)}94%{transform:translate(-3px,1px)}96%{transform:translate(2px,-2px)}}
+
+.subtitle{font-family:'Rajdhani',sans-serif;font-size:1rem;letter-spacing:4px;
+  color:var(--gray);text-transform:uppercase;margin-top:8px;}
+
+/* BUTTONS */
+.btn{font-family:'Orbitron',sans-serif;font-size:0.85rem;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;padding:16px 32px;border:none;
+  border-radius:14px;cursor:pointer;transition:all .3s;width:100%;margin:6px 0;
+  position:relative;overflow:hidden;}
+.btn-primary{background:linear-gradient(135deg,var(--red),var(--accent));
+  color:#fff;box-shadow:0 0 20px #FF1E1E66;}
+.btn-primary:hover{box-shadow:var(--glow);transform:translateY(-2px);}
+.btn-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(255,255,255,.15),transparent);
+  transform:translateX(-100%);transition:.4s;}
+.btn-primary:hover::after{transform:translateX(100%);}
+.btn-secondary{background:transparent;color:var(--gray);border:1px solid #333;border-radius:14px;}
+.btn-secondary:hover{border-color:var(--red);color:var(--white);}
+.btn-danger{background:linear-gradient(135deg,#1a0000,#330000);color:var(--red);
+  border:1px solid var(--red);box-shadow:0 0 10px #FF1E1E33;}
+.btn-danger:hover{box-shadow:var(--glow);}
+
+/* PULSE GLOW */
+@keyframes pulse{0%,100%{box-shadow:0 0 20px #FF1E1E66}50%{box-shadow:var(--glow)}}
+.btn-primary{animation:pulse 2.5s infinite;}
+
+/* CARD */
+.card{background:var(--bg2);border:1px solid #1a1a2e;border-radius:20px;
+  padding:28px 24px;width:100%;margin:10px 0;
+  box-shadow:0 8px 32px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05);}
+
+/* INPUTS */
+.input-group{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:8px 0;}
+.input-group label{font-family:'Rajdhani',sans-serif;font-size:.85rem;letter-spacing:2px;
+  color:var(--gray);text-transform:uppercase;margin-bottom:6px;}
+input[type=number],input[type=text],select,textarea{
+  background:#0d1117;border:1px solid #1e2a3a;border-radius:10px;
+  color:var(--white);font-family:'Rajdhani',sans-serif;font-size:1rem;
+  padding:12px 16px;width:100%;outline:none;transition:.3s;}
+input:focus,select:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 10px #FF1E1E44;}
+select option{background:#0d1117;}
+textarea{resize:vertical;min-height:80px;}
+
+/* COUNTER */
+.counter-row{display:flex;align-items:center;gap:12px;width:100%;}
+.counter-btn{background:#0d1117;border:1px solid #1e2a3a;color:var(--white);
+  font-size:1.4rem;width:44px;height:44px;border-radius:10px;cursor:pointer;
+  transition:.2s;flex-shrink:0;}
+.counter-btn:hover{border-color:var(--red);color:var(--red);}
+.counter-val{font-family:'Orbitron',sans-serif;font-size:1.6rem;color:var(--red);
+  min-width:40px;text-align:center;text-shadow:var(--glow);}
+
+/* CATEGORY GRID */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
+.cat-btn{background:#0d1117;border:1px solid #1e2a3a;border-radius:12px;
+  color:var(--gray);font-family:'Rajdhani',sans-serif;font-size:.9rem;
+  padding:12px 8px;cursor:pointer;transition:.3s;letter-spacing:1px;}
+.cat-btn:hover,.cat-btn.selected{border-color:var(--red);color:var(--white);
+  background:#1a0a0a;box-shadow:0 0 10px #FF1E1E33;}
+.cat-btn.selected{color:var(--red);}
+
+/* SCAN TRANSITION */
+.scan-overlay{position:fixed;inset:0;background:var(--bg);z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:.3s;}
+.scan-overlay.active{opacity:1;pointer-events:all;}
+.scan-line{width:100%;height:3px;background:linear-gradient(90deg,transparent,var(--red),transparent);
+  position:absolute;animation:scan 1.5s ease-in-out;}
+@keyframes scan{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
+.scan-text{font-family:'Orbitron',sans-serif;font-size:1rem;letter-spacing:4px;
+  color:var(--red);text-transform:uppercase;animation:blink .8s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ROLE REVEAL */
+.role-badge{font-family:'Orbitron',sans-serif;font-size:clamp(1.8rem,7vw,2.8rem);
+  font-weight:900;letter-spacing:4px;text-transform:uppercase;padding:20px 32px;
+  border-radius:16px;margin:16px 0;width:100%;}
+.role-normal{background:linear-gradient(135deg,#001a33,#002244);
+  border:2px solid #0066cc;color:#4da6ff;
+  box-shadow:0 0 20px #0066cc66,0 0 40px #0066cc33;}
+.role-impostor{background:linear-gradient(135deg,#1a0000,#330000);
+  border:2px solid var(--red);color:var(--red);
+  box-shadow:var(--glow),0 0 60px #FF1E1E44;
+  animation:impostorPulse 1.5s infinite;}
+@keyframes impostorPulse{0%,100%{box-shadow:var(--glow),0 0 60px #FF1E1E44}
+  50%{box-shadow:0 0 40px #FF1E1E,0 0 80px #FF1E1E,0 0 100px #FF1E1E66}}
+
+.word-display{font-family:'Orbitron',sans-serif;font-size:clamp(1.4rem,5vw,2rem);
+  font-weight:700;letter-spacing:3px;color:var(--white);
+  background:#0d1117;border:1px solid #1e2a3a;border-radius:14px;
+  padding:20px;width:100%;margin:12px 0;
+  text-shadow:0 0 10px rgba(255,255,255,.3);}
+.word-hidden{filter:blur(8px);user-select:none;}
+
+/* PLAYER INDICATOR */
+.player-chip{font-family:'Orbitron',sans-serif;font-size:.75rem;letter-spacing:3px;
+  color:var(--gray);background:#0d1117;border:1px solid #1e2a3a;
+  border-radius:20px;padding:6px 16px;display:inline-block;margin-bottom:16px;}
+
+/* PROGRESS */
+.progress-bar{width:100%;height:4px;background:#1a1a2e;border-radius:2px;margin:12px 0;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--accent));
+  border-radius:2px;transition:.4s;}
+
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;
+  width:100%;padding:10px 0;}
+.toggle-label{font-family:'Rajdhani',sans-serif;font-size:1rem;letter-spacing:1px;color:var(--gray);}
+.toggle{position:relative;width:48px;height:26px;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:#1e2a3a;border-radius:13px;cursor:pointer;transition:.3s;}
+.toggle-slider::before{content:'';position:absolute;width:20px;height:20px;
+  left:3px;top:3px;background:#555;border-radius:50%;transition:.3s;}
+.toggle input:checked+.toggle-slider{background:var(--red);}
+.toggle input:checked+.toggle-slider::before{transform:translateX(22px);background:#fff;}
+
+/* VOTE SCREEN */
+.vote-icon{font-size:4rem;margin:16px 0;}
+.instruction-list{text-align:left;width:100%;}
+.instruction-list li{font-family:'Rajdhani',sans-serif;font-size:1rem;
+  color:var(--gray);padding:8px 0;border-bottom:1px solid #1a1a2e;
+  letter-spacing:.5px;list-style:none;display:flex;gap:10px;}
+.instruction-list li::before{content:'▶';color:var(--red);font-size:.7rem;margin-top:3px;}
+
+/* DIVIDER */
+.divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,#FF1E1E44,transparent);margin:16px 0;}
+
+/* SOUND INDICATOR */
+.sound-indicator{position:fixed;top:16px;right:16px;font-size:1.2rem;cursor:pointer;
+  opacity:.6;transition:.2s;z-index:50;}
+.sound-indicator:hover{opacity:1;}
+
+/* STARS BG */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--d) infinite;}
+@keyframes twinkle{0%,100%{opacity:.1}50%{opacity:.8}}
+
+.screen>*{position:relative;z-index:1;}
+</style>
+</head>
+<body>
+
+<!-- STARS -->
+<div class="stars" id="stars"></div>
+
+<!-- SOUND TOGGLE -->
+<div class="sound-indicator" id="soundBtn" onclick="toggleSound()" title="Sonido">🔊</div>
+
+<!-- SCAN OVERLAY -->
+<div class="scan-overlay" id="scanOverlay">
+  <div class="scan-line"></div>
+  <div class="scan-text" id="scanText">IDENTIFICANDO JUGADOR...</div>
+</div>
+
+<!-- ===== SCREEN 1: HOME ===== -->
+<div class="screen active" id="screenHome">
+  <div style="margin-bottom:24px">
+    <div class="glitch" data-text="EL IMPOSTOR">EL IMPOSTOR</div>
+    <div class="subtitle">¿Quién es el traidor?</div>
+  </div>
+  <div class="card" style="margin-bottom:10px">
+    <div style="font-family:'Rajdhani';font-size:.85rem;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin-bottom:16px">Jugadores</div>
+    <div class="counter-row" style="justify-content:center">
+      <button class="counter-btn" onclick="changeCount('players',-1)">−</button>
+      <div class="counter-val" id="playerCount">4</div>
+      <button class="counter-btn" onclick="changeCount('players',1)">+</button>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:10px">
+    <div style="font-family:'Rajdhani';font-size:.85rem;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin-bottom:16px">Impostores</div>
+    <div class="counter-row" style="justify-content:center">
+      <button class="counter-btn" onclick="changeCount('impostors',-1)">−</button>
+      <div class="counter-val" id="impostorCount">1</div>
+      <button class="counter-btn" onclick="changeCount('impostors',1)">+</button>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:10px">
+    <div style="font-family:'Rajdhani';font-size:.85rem;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin-bottom:14px">Nombres de jugadores</div>
+    <div id="playerNamesContainer"></div>
+  </div>
+  <button class="btn btn-primary" onclick="goToCategories()">SELECCIONAR CATEGORÍA</button>
+</div>
+
+<!-- ===== SCREEN 2: CATEGORIES ===== -->
+<div class="screen" id="screenCategories">
+  <div class="glitch" data-text="CATEGORÍAS" style="font-size:clamp(1.4rem,6vw,2.2rem);margin-bottom:8px">CATEGORÍAS</div>
+  <div class="subtitle" style="margin-bottom:20px">Elige el tema del juego</div>
+  <div class="cat-grid" id="catGrid"></div>
+  <div id="customWordSection" style="display:none;width:100%;margin-top:12px">
+    <div class="input-group">
+      <label>Escribe tus palabras (separadas por coma)</label>
+      <textarea id="customWords" placeholder="ej: pizza, montaña, cohete, dragón..."></textarea>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <button class="btn btn-primary" onclick="startGame()">INICIAR JUEGO</button>
+  <button class="btn btn-secondary" onclick="showScreen('screenHome')">VOLVER</button>
+</div>
+
+<!-- ===== SCREEN 3: PASS PHONE ===== -->
+<div class="screen" id="screenPass">
+  <div style="font-size:3.5rem;margin-bottom:16px">📱</div>
+  <div class="glitch" data-text="PASA EL TELÉFONO" style="font-size:clamp(1.2rem,5vw,1.8rem)">PASA EL TELÉFONO</div>
+  <div style="margin:16px 0;font-family:'Rajdhani';font-size:1.1rem;color:var(--gray);letter-spacing:1px">
+    a <span id="passPlayerName" style="color:var(--white);font-weight:700"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div style="font-family:'Rajdhani';font-size:.85rem;color:var(--gray);letter-spacing:2px;margin-bottom:24px">
+    JUGADOR <span id="passCurrentNum" style="color:var(--red)"></span> DE <span id="passTotalNum"></span>
+  </div>
+  <div class="card" style="background:#0d0d0d;border-color:#111">
+    <div style="font-family:'Rajdhani';font-size:.85rem;letter-spacing:2px;color:#444;text-transform:uppercase">
+      ⚠ NO MUESTRES LA PANTALLA A OTROS
+    </div>
+  </div>
+  <button class="btn btn-primary" style="margin-top:24px" onclick="showRole()">SOY <span id="passPlayerName2"></span> — VER MI ROL</button>
+</div>
+
+<!-- ===== SCREEN 4: ROLE REVEAL ===== -->
+<div class="screen" id="screenRole">
+  <div class="player-chip">JUGADOR <span id="rolePlayerNum"></span></div>
+  <div id="roleBadge" class="role-badge"></div>
+  <div id="wordSection">
+    <div style="font-family:'Rajdhani';font-size:.9rem;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin:8px 0">La palabra es:</div>
+    <div class="word-display word-hidden" id="wordDisplay"></div>
+    <button class="btn btn-secondary" style="width:auto;padding:10px 24px;font-size:.75rem" onclick="toggleWord()">👁 MOSTRAR PALABRA</button>
+  </div>
+  <div id="impostorMsg" style="display:none">
+    <div style="font-family:'Rajdhani';font-size:1rem;color:var(--gray);letter-spacing:1px;margin:12px 0;line-height:1.6">
+      No conoces la palabra.<br>
+      <span style="color:var(--red)">Finge que sí la sabes.</span>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <button class="btn btn-primary" onclick="nextPlayer()">LISTO — SIGUIENTE JUGADOR</button>
+</div>
+
+<!-- ===== SCREEN 5: DISCUSSION ===== -->
+<div class="screen" id="screenDiscuss">
+  <div class="vote-icon">🗳️</div>
+  <div class="glitch" data-text="¡A VOTAR!" style="font-size:clamp(1.8rem,7vw,2.8rem)">¡A VOTAR!</div>
+  <div class="subtitle" style="margin-bottom:20px">Todos pueden ver la pantalla</div>
+  <div class="card">
+    <ul class="instruction-list">
+      <li>Cada jugador da una pista sobre la palabra (sin decirla)</li>
+      <li>El impostor debe fingir que conoce la palabra</li>
+      <li>Discutan entre todos quién es sospechoso</li>
+      <li>Voten por quien creen que es el impostor</li>
+      <li>El más votado revela su rol</li>
+    </ul>
+  </div>
+  <button class="btn btn-primary" style="margin-top:16px" onclick="revealImpostors()">REVELAR IMPOSTORES</button>
+  <button class="btn btn-secondary" onclick="restartGame()">NUEVA PARTIDA</button>
+</div>
+
+<!-- ===== SCREEN 6: REVEAL ===== -->
+<div class="screen" id="screenReveal">
+  <div style="font-size:3rem;margin-bottom:8px">🎭</div>
+  <div class="glitch" data-text="IMPOSTORES" style="font-size:clamp(1.6rem,6vw,2.4rem)">IMPOSTORES</div>
+  <div style="margin:16px 0;width:100%" id="impostorList"></div>
+  <div class="card" style="margin-top:8px">
+    <div style="font-family:'Rajdhani';font-size:.85rem;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin-bottom:8px">Palabra secreta</div>
+    <div style="font-family:'Orbitron';font-size:1.4rem;color:var(--red);text-shadow:var(--glow)" id="revealWord"></div>
+  </div>
+  <button class="btn btn-primary" style="margin-top:20px" onclick="restartGame()">JUGAR DE NUEVO</button>
+</div>
+
+<script>
+// ===== DATA =====
+const CATEGORIES = {
+  "🐾 Animales": ["León","Tigre","Elefante","Jirafa","Delfín","Pingüino","Cocodrilo","Gorila","Canguro","Panda","Lobo","Águila","Serpiente","Hipopótamo","Rinoceronte","Flamenco","Murciélago","Camello","Oso polar","Pulpo"],
+  "🍕 Comidas": ["Pizza","Hamburguesa","Sushi","Tacos","Lasaña","Paella","Ramen","Ceviche","Empanada","Salteña","Asado","Fondue","Curry","Shawarma","Hot dog","Burrito","Pho","Risotto","Falafel","Churrasco"],
+  "🍎 Frutas y Verduras": ["Mango","Aguacate","Piña","Papaya","Maracuyá","Brócoli","Espinaca","Zanahoria","Remolacha","Coliflor","Durazno","Guayaba","Chirimoya","Tomate","Pepino","Pimiento","Berenjena","Alcachofa","Apio","Kiwi"],
+  "🌟 Personajes Famosos": ["Einstein","Cleopatra","Napoleón","Shakespeare","Da Vinci","Mozart","Gandhi","Frida Kahlo","Nikola Tesla","Marie Curie","Beethoven","Darwin","Newton","Picasso","Chaplin","Elvis","Marilyn Monroe","Bruce Lee","Dalí","Mandela"],
+  "⚽ Jugadores de Fútbol": ["Messi","Ronaldo","Neymar","Mbappé","Haaland","Benzema","Modric","Salah","De Bruyne","Lewandowski","Xavi","Iniesta","Zidane","Ronaldinho","Pelé","Maradona","Beckham","Rooney","Suárez","Cavani"],
+  "🏆 Deportes": ["Fútbol","Baloncesto","Tenis","Natación","Ciclismo","Boxeo","Voleibol","Rugby","Golf","Atletismo","Esgrima","Judo","Surf","Escalada","Patinaje","Béisbol","Hockey","Taekwondo","Remo","Triatlón"],
+  "🎬 Películas/Series": ["Titanic","Matrix","Avatar","Avengers","Joker","Inception","Interstellar","El Padrino","Jurassic Park","Star Wars","Breaking Bad","Game of Thrones","Stranger Things","Friends","The Office","Narcos","Squid Game","Dark","Peaky Blinders","La Casa de Papel"],
+  "🎨 Colores": ["Rojo","Azul","Verde","Amarillo","Naranja","Morado","Rosa","Turquesa","Magenta","Índigo","Carmesí","Esmeralda","Dorado","Plateado","Coral","Lavanda","Ocre","Cian","Beige","Escarlata"],
+  "👨‍⚕️ Profesiones": ["Médico","Ingeniero","Abogado","Arquitecto","Piloto","Chef","Astronauta","Detective","Bombero","Científico","Periodista","Psicólogo","Veterinario","Diseñador","Programador","Maestro","Fotógrafo","Músico","Actor","Cirujano"],
+  "🌍 Países/Ciudades": ["Bolivia","Brasil","Japón","Francia","Australia","Egipto","Canadá","India","México","Noruega","Tokio","París","Nueva York","Londres","Dubai","Roma","Sídney","Moscú","Pekín","Buenos Aires"],
+  "🏠 Objetos del Hogar": ["Refrigerador","Microondas","Lavadora","Televisor","Aspiradora","Licuadora","Cafetera","Plancha","Ventilador","Lámpara","Sofá","Espejo","Almohada","Cortina","Estante","Sartén","Tijeras","Escoba","Reloj","Termómetro"],
+  "🦸 Superhéroes": ["Superman","Batman","Spider-Man","Iron Man","Wonder Woman","Thor","Hulk","Capitán América","Black Panther","Flash","Aquaman","Doctor Strange","Wolverine","Deadpool","Ant-Man","Hawkeye","Black Widow","Cyborg","Green Lantern","Shazam"],
+  "🇧🇴 Bolivia/Cochabamba": ["Salar de Uyuni","Tiwanaku","Carnaval de Oruro","Cholita","Llajwa","Silpancho","Chicha","Cristo de la Concordia","Laguna Colorada","Yungas","Potosí","Sucre","Copacabana","Titicaca","Bufa","Cancha","Salteña","Pique macho","Laguna Alalay","Tunari"],
+  "✏️ Modo Personalizado": []
+};
+
+// ===== STATE =====
+let state = {
+  players: 4, impostors: 1,
+  category: null, word: null,
+  roles: [], currentPlayer: 0,
+  soundOn: true, wordVisible: false
+};
+
+// ===== STARS =====
+(function(){
+  const s = document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const d = document.createElement('div');
+    d.className='star';
+    const size = Math.random()*2+1;
+    d.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s`;
+    s.appendChild(d);
+  }
+  renderNameInputs();
+})();
+// ===== SOUNDS =====
+function playSound(type){
+  if(!state.soundOn) return;
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    if(type==='click'){o.frequency.value=800;g.gain.setValueAtTime(.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.1);}
+    else if(type==='reveal'){o.frequency.value=440;o.frequency.exponentialRampToValueAtTime(880,ctx.currentTime+.3);g.gain.setValueAtTime(.2,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.4);}
+    else if(type==='impostor'){o.type='sawtooth';o.frequency.value=200;o.frequency.exponentialRampToValueAtTime(50,ctx.currentTime+.5);g.gain.setValueAtTime(.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.6);}
+    o.start(); o.stop(ctx.currentTime+.6);
+  }catch(e){}
+}
+
+function toggleSound(){
+  state.soundOn=!state.soundOn;
+  document.getElementById('soundBtn').textContent=state.soundOn?'🔊':'🔇';
+}
+
+// ===== NAVIGATION =====
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function scanTransition(text, cb){
+  const overlay = document.getElementById('scanOverlay');
+  document.getElementById('scanText').textContent = text||'CARGANDO...';
+  overlay.classList.add('active');
+  setTimeout(()=>{overlay.classList.remove('active');if(cb)cb();},1200);
+}
+
+// ===== COUNTERS =====
+function renderNameInputs(){
+  const c = document.getElementById('playerNamesContainer');
+  if(!c) return;
+  // preserve existing values
+  const existing = [];
+  c.querySelectorAll('input').forEach(i=>existing.push(i.value));
+  c.innerHTML='';
+  for(let i=0;i<state.players;i++){
+    const row = document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:8px;';
+    row.innerHTML=`<span style="font-family:Orbitron,sans-serif;font-size:.7rem;color:var(--red);min-width:20px;text-align:right">${i+1}</span>
+      <input type="text" placeholder="Jugador ${i+1}" maxlength="16" style="margin:0" value="${existing[i]||''}">`;
+    c.appendChild(row);
+  }
+}
+
+function getPlayerName(i){
+  const inputs = document.querySelectorAll('#playerNamesContainer input');
+  const val = inputs[i] ? inputs[i].value.trim() : '';
+  return val || `Jugador ${i+1}`;
+}
+
+function changeCount(type, delta){
+  playSound('click');
+  if(type==='players'){
+    state.players = Math.max(3, state.players+delta);
+    document.getElementById('playerCount').textContent = state.players;
+    if(state.impostors >= state.players) changeCount('impostors',-1);
+    renderNameInputs();
+  } else {
+    state.impostors = Math.max(1, Math.min(state.players-1, state.impostors+delta));
+    document.getElementById('impostorCount').textContent = state.impostors;
+  }
+}
+
+// ===== CATEGORIES =====
+function goToCategories(){
+  playSound('click');
+  const grid = document.getElementById('catGrid');
+  grid.innerHTML='';
+  Object.keys(CATEGORIES).forEach(cat=>{
+    const btn = document.createElement('button');
+    btn.className='cat-btn'+(state.category===cat?' selected':'');
+    btn.textContent=cat;
+    if(cat==='✏️ Modo Personalizado') btn.style.gridColumn='1/-1';
+    btn.onclick=()=>selectCategory(cat,btn);
+    grid.appendChild(btn);
+  });
+  showScreen('screenCategories');
+}
+
+function selectCategory(cat, btn){
+  playSound('click');
+  state.category=cat;
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('customWordSection').style.display=
+    cat==='✏️ Modo Personalizado'?'block':'none';
+}
+
+// ===== GAME START =====
+function startGame(){
+  if(!state.category){alert('Selecciona una categoría');return;}
+  playSound('click');
+  let words = CATEGORIES[state.category];
+  if(state.category==='✏️ Modo Personalizado'){
+    const raw = document.getElementById('customWords').value;
+    words = raw.split(',').map(w=>w.trim()).filter(w=>w.length>0);
+    if(words.length<2){alert('Escribe al menos 2 palabras separadas por coma');return;}
+  }
+  state.word = words[Math.floor(Math.random()*words.length)];
+  // Assign roles
+  const roles = Array(state.players).fill('normal');
+  const indices = [];
+  while(indices.length<state.impostors){
+    const r=Math.floor(Math.random()*state.players);
+    if(!indices.includes(r)) indices.push(r);
+  }
+  indices.forEach(i=>roles[i]='impostor');
+  // Shuffle player order
+  state.roles = roles;
+  state.currentPlayer = 0;
+  showPassScreen();
+}
+
+// ===== PASS SCREEN =====
+function showPassScreen(){
+  const n = state.currentPlayer+1;
+  const total = state.players;
+  const name = getPlayerName(state.currentPlayer);
+  document.getElementById('passPlayerName').textContent = name;
+  document.getElementById('passPlayerName2').textContent = name;
+  document.getElementById('passCurrentNum').textContent = n;
+  document.getElementById('passTotalNum').textContent = total;
+  const pct = ((n-1)/total*100)+'%';
+  document.getElementById('progressFill').style.width=pct;
+  scanTransition(`PASA EL TELÉFONO A JUGADOR ${n}`, ()=>showScreen('screenPass'));
+}
+
+// ===== SHOW ROLE =====
+function showRole(){
+  playSound('reveal');
+  const n = state.currentPlayer+1;
+  const name = getPlayerName(state.currentPlayer);
+  const role = state.roles[state.currentPlayer];
+  document.getElementById('rolePlayerNum').textContent = name;
+  const badge = document.getElementById('roleBadge');
+  const wordSec = document.getElementById('wordSection');
+  const impostorMsg = document.getElementById('impostorMsg');
+  const wordDisplay = document.getElementById('wordDisplay');
+  state.wordVisible = false;
+  wordDisplay.classList.add('word-hidden');
+  wordDisplay.textContent = state.word;
+  if(role==='impostor'){
+    badge.className='role-badge role-impostor';
+    badge.textContent='⚠ IMPOSTOR';
+    wordSec.style.display='none';
+    impostorMsg.style.display='block';
+  } else {
+    badge.className='role-badge role-normal';
+    badge.textContent='✓ JUGADOR';
+    wordSec.style.display='block';
+    impostorMsg.style.display='none';
+  }
+  scanTransition('IDENTIFICANDO ROL...', ()=>showScreen('screenRole'));
+}
+
+function toggleWord(){
+  state.wordVisible=!state.wordVisible;
+  const d=document.getElementById('wordDisplay');
+  d.classList.toggle('word-hidden',!state.wordVisible);
+  playSound('click');
+}
+
+// ===== NEXT PLAYER =====
+function nextPlayer(){
+  playSound('click');
+  state.currentPlayer++;
+  if(state.currentPlayer>=state.players){
+    // All done
+    scanTransition('INICIANDO DISCUSIÓN...', ()=>showScreen('screenDiscuss'));
+  } else {
+    showPassScreen();
+  }
+}
+
+// ===== REVEAL IMPOSTORS =====
+function revealImpostors(){
+  playSound('impostor');
+  const list = document.getElementById('impostorList');
+  list.innerHTML='';
+  state.roles.forEach((r,i)=>{
+    if(r==='impostor'){
+      const div=document.createElement('div');
+      div.style.cssText='font-family:Orbitron,sans-serif;font-size:1.2rem;color:var(--red);text-shadow:var(--glow);background:#1a0000;border:1px solid var(--red);border-radius:12px;padding:14px;margin:6px 0;letter-spacing:2px;';
+      div.textContent=`⚠ ${getPlayerName(i)}`;
+      list.appendChild(div);
+    }
+  });
+  document.getElementById('revealWord').textContent=state.word;
+  scanTransition('REVELANDO IMPOSTORES...', ()=>showScreen('screenReveal'));
+}
+
+// ===== RESTART =====
+function restartGame(){
+  playSound('click');
+  state.currentPlayer=0;
+  state.word=null;
+  state.roles=[];
+  showScreen('screenHome');
+  renderNameInputs();
+}
+</script>
+</body>
+</html>
